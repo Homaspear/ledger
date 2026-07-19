@@ -86,9 +86,9 @@ int main(int argc, char* argv[])
     std::string cmd = argv[1];
     if (cmd == "add")
     {
-        if (argc < 4)
+        if (argc < 4 || argc > 5)
         {
-            std::cout << "用法：./ledger add <备注> <金额>" << std::endl;
+            std::cout << "用法：./ledger add <备注> <金额> [--income]" << std::endl;
             return 0;
         }
 
@@ -100,7 +100,13 @@ int main(int argc, char* argv[])
             return 0;
         }
 
-        addRecord(note, amount, "支出");
+        std::string type = "支出";
+        if (argc == 5 && std::string(argv[4]) == "--income")
+        {
+            type = "收入";
+        }
+
+        addRecord(note, amount, type);
     }
     else if (cmd == "list")
     {
