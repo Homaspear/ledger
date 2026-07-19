@@ -1,0 +1,8 @@
+# 编译生成的可执行文件
+ledger
+
+# 用户数据
+data.ledger
+
+# VS Code 配置
+.vscode/
