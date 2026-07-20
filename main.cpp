@@ -80,6 +80,48 @@ void listRecord()
     file.close();
 }
 
+// 删除一条记录
+void deleteRecord(int targetLine)
+{
+    std::ifstream fileRead("data.ledger", std::ios::in);
+    if (!fileRead.is_open())
+    {
+        std::cout << "原文件打开失败！" << std::endl;
+        return;
+    }
+
+    std::ofstream fileWrite("temp.ledger", std::ios::out);
+    if (!fileWrite.is_open())
+    {
+        std::cout << "临时文件打开失败！" << std::endl;
+        return;
+    }
+
+    int count = 1;
+    std::string line;
+
+    while(std::getline(fileRead, line))
+    {
+        if (count == targetLine)
+        {
+            count++;
+            continue;
+        }
+
+        count++;
+        
+        fileWrite << line << '\n';
+    }
+
+    fileRead.close();
+    fileWrite.close();
+
+    std::remove("data.ledger");
+    std::rename("temp.ledger", "data.ledger");
+
+    std::cout << "删除成功！" << std::endl;
+}
+
 //主函数
 int main(int argc, char* argv[])
 {
@@ -111,6 +153,16 @@ int main(int argc, char* argv[])
     else if (cmd == "list")
     {
         listRecord();
+    }
+    else if (cmd == "delete")
+    {
+        if (argc != 3)
+        {
+            std::cout << "用法：./ledger delete <要删除的行号>" << std::endl;
+        }
+
+        int targetLine = std::stoi(argv[2]);
+        deleteRecord(targetLine);
     }
 
     return 0;
