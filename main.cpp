@@ -49,7 +49,7 @@ void addRecord(const std::string& note, int amount, const std::string& type)
 }
 
 //列出所有记录
-void listRecord()
+void listRecords()
 {
     std::ifstream file("data.ledger", std::ios::in);
     if (!file.is_open())
@@ -122,10 +122,53 @@ void deleteRecord(int targetLine)
     std::cout << "删除成功！" << std::endl;
 }
 
+// 月度统计
+void showSummary()
+{
+    std::ifstream file("data.ledger", std::ios::in);
+    if (!file.is_open())
+    {
+        std::cout << "暂无记录！" << std::endl;
+        return;
+    }
+
+    std::string line;
+    int totalIncome = 0, totalExpense = 0;
+    while (std::getline(file, line))
+    {
+        std::stringstream ss(line);
+        std::string date, type, amount, note;
+
+        std::getline(ss, date, '|');
+        std::getline(ss, type, '|');
+        std::getline(ss, amount, '|');
+        std::getline(ss, note, '|');
+
+        if (type == "收入")
+        {
+            totalIncome += std::stoi(amount);
+        }
+        
+        else if (type == "支出")
+        {
+            totalExpense += std::stoi(amount);
+        }
+    }
+    int balance = totalIncome - totalExpense;
+
+    std::cout << "===== 收支统计 =====" << std::endl;
+    std::cout << "总收入: " << totalIncome << "元" << std::endl;
+    std::cout << "总支出: " << totalExpense << "元" << std::endl;
+    std::cout << "结余: " << balance << "元" << std::endl;
+
+    file.close();
+}
+
 //主函数
 int main(int argc, char* argv[])
 {
     std::string cmd = argv[1];
+    
     if (cmd == "add")
     {
         if (argc < 4 || argc > 5)
@@ -150,10 +193,12 @@ int main(int argc, char* argv[])
 
         addRecord(note, amount, type);
     }
+
     else if (cmd == "list")
     {
-        listRecord();
+        listRecords();
     }
+
     else if (cmd == "delete")
     {
         if (argc != 3)
@@ -163,6 +208,11 @@ int main(int argc, char* argv[])
 
         int targetLine = std::stoi(argv[2]);
         deleteRecord(targetLine);
+    }
+
+    else if (cmd == "summary")
+    {
+        showSummary();
     }
 
     return 0;
