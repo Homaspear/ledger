@@ -125,6 +125,8 @@ void deleteRecord(int targetLine)
 // 月度统计
 void showSummary()
 {
+    std::string currentMonth = getCurrentDate().substr(0, 7); // 获取当前年月，格式为 YYYY-MM
+
     std::ifstream file("data.ledger", std::ios::in);
     if (!file.is_open())
     {
@@ -144,6 +146,12 @@ void showSummary()
         std::getline(ss, amount, '|');
         std::getline(ss, note, '|');
 
+        std::string recordMonth = date.substr(0, 7);
+        if (recordMonth != currentMonth)
+        {
+            continue;
+        }
+
         if (type == "收入")
         {
             totalIncome += std::stoi(amount);
@@ -156,7 +164,7 @@ void showSummary()
     }
     int balance = totalIncome - totalExpense;
 
-    std::cout << "===== 收支统计 =====" << std::endl;
+    std::cout << "=====" << currentMonth << "收支统计 =====" << std::endl;
     std::cout << "总收入: " << totalIncome << "元" << std::endl;
     std::cout << "总支出: " << totalExpense << "元" << std::endl;
     std::cout << "结余: " << balance << "元" << std::endl;
