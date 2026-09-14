@@ -172,6 +172,67 @@ void showSummary()
     file.close();
 }
 
+void editRecord(int targetLine, const std::string& newNote, int newAmount)
+{
+    std::ifstream fileRead("data.ledger", std::ios::in);
+    if (!fileRead.is_open())
+    {
+        std::cout << "原文件打开失败！" << std::endl;
+        return;
+    }
+
+    std::ofstream fileWrite("temp.ledger", std::ios::out);
+    if (!fileWrite.is_open())
+    {
+        std::cout << "临时文件打开失败！" << std::endl;
+        return;
+    }
+
+    int count = 1;
+    std::string line;
+    bool found = false;
+
+    while(std::getline(fileRead, line))
+    {
+        if (count == targetLine)
+        {
+            std::stringstream ss(line);
+            std::string date, type, amount, note;
+
+            std::getline(ss, date, '|');
+            std::getline(ss, type, '|');
+            std::getline(ss, amount, '|');
+            std::getline(ss, note, '|');
+
+            fileWrite << date << '|' << type << '|' << newAmount << '|' << newNote << '\n';
+
+            found = true;
+            count++;
+
+            continue;
+        }
+
+        count++;
+
+        fileWrite << line << '\n';
+    }
+
+    fileRead.close();
+    fileWrite.close();
+
+    if (found)
+    {
+        std::remove("data.ledger");
+        std::rename("temp.ledger", "data.ledger");
+        std::cout << "修改成功！" << std::endl;
+    }
+    else
+    {
+        std::remove("temp.ledger");
+        std::cout << "行号不存在！" << std::endl;
+    }
+}
+
 //主函数
 int main(int argc, char* argv[])
 {
@@ -212,6 +273,7 @@ int main(int argc, char* argv[])
         if (argc != 3)
         {
             std::cout << "用法：./ledger delete <要删除的行号>" << std::endl;
+            return 0;
         }
 
         int targetLine = std::stoi(argv[2]);
@@ -221,6 +283,28 @@ int main(int argc, char* argv[])
     else if (cmd == "summary")
     {
         showSummary();
+    }
+
+    else if (cmd == "edit")
+    {
+        if (argc != 5)
+        {
+            std::cout << "用法：./ledger edit <要修改的行号> <修改后的备注> <修改后的金额>" << std::endl;
+
+            return 0;
+        }
+        
+        int targetLine = std::stoi(argv[2]);
+        std::string newNote = argv[3];
+        int newAmount = std::stoi(argv[4]);
+
+        if (newAmount < 0)
+        {
+            std::cout << "金额不能为负！" << std::endl;
+            return 0;
+        }
+
+        editRecord(targetLine, newNote, newAmount);
     }
 
     return 0;
